@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectraDiscJockeyPro.Core", "src\SpectraDiscJockeyPro.Core\SpectraDiscJockeyPro.Core.csproj", "{B4C1A821-72E5-4D8E-91F2-58B0419D2E11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectraDiscJockeyPro.App", "src\SpectraDiscJockeyPro.App\SpectraDiscJockeyPro.App.csproj", "{D7E2B932-84F6-4A9F-A2E3-69C1520E3F22}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpectraDiscJockeyPro.Tests", "tests\SpectraDiscJockeyPro.Tests\SpectraDiscJockeyPro.Tests.csproj", "{F8A3C043-95A7-4BA0-B3F4-7AD2631F4A33}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4C1A821-72E5-4D8E-91F2-58B0419D2E11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4C1A821-72E5-4D8E-91F2-58B0419D2E11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4C1A821-72E5-4D8E-91F2-58B0419D2E11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4C1A821-72E5-4D8E-91F2-58B0419D2E11}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7E2B932-84F6-4A9F-A2E3-69C1520E3F22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7E2B932-84F6-4A9F-A2E3-69C1520E3F22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7E2B932-84F6-4A9F-A2E3-69C1520E3F22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7E2B932-84F6-4A9F-A2E3-69C1520E3F22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F8A3C043-95A7-4BA0-B3F4-7AD2631F4A33}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8A3C043-95A7-4BA0-B3F4-7AD2631F4A33}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8A3C043-95A7-4BA0-B3F4-7AD2631F4A33}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8A3C043-95A7-4BA0-B3F4-7AD2631F4A33}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

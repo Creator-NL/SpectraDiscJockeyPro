@@ -1,0 +1,1537 @@
+<Window x:Class="SpectraDiscJockeyPro.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spectra Disc Jockey Pro — Dual-Deck Bit-Pure 192 kHz DJ Mixing Studio"
+        Height="850" Width="1360" MinHeight="680" MinWidth="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="MainWindow_PreviewKeyDown">
+    <Window.Resources>
+        <!-- Dark Button Style -->
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+            <Setter Property="Background" Value="#1A2140"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="13,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#263160"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Selected}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Magenta Accent Button -->
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#3D1A52"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Magenta}"/>
+        </Style>
+
+        <!-- Bright Electric Cyan Primary Button -->
+        <Style x:Key="CyanActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="#070A12"/>
+            <Setter Property="Background" Value="{StaticResource Cyan}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Cyan}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#5CF0FF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5CF0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#14BBD4"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pro DJ Vertical Fader Style — Cyan Accent (Glows Neon Cyan when Grabbed/Dragged!) -->
+        <Style x:Key="SpectraDjVerticalCyanFaderStyle" TargetType="Slider">
+            <Setter Property="Orientation" Value="Vertical"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Width="28" HorizontalAlignment="Center" Background="Transparent">
+                            <Border Width="6" Background="#070B16" BorderBrush="#283862" BorderThickness="1" CornerRadius="3" HorizontalAlignment="Center" Margin="0,4"/>
+                            <Track x:Name="PART_Track" HorizontalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="24" Height="13" Cursor="Hand" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Cap" Background="#DCE6FA" BorderBrush="#52648E" BorderThickness="1.3" CornerRadius="2.5">
+                                                    <Rectangle x:Name="CapLine" Height="2" Margin="3,0" Fill="#1B2848" VerticalAlignment="Center" RadiusX="1" RadiusY="1"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#ECF4FF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="#0A7A96"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#22E8FF" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Slider}}" Value="GRABBED">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#22E8FF" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pro DJ Vertical Fader Style — Crimson/Red Accent (Glows Neon Crimson when Grabbed/Dragged!) -->
+        <Style x:Key="SpectraDjVerticalRedFaderStyle" TargetType="Slider">
+            <Setter Property="Orientation" Value="Vertical"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Width="28" HorizontalAlignment="Center" Background="Transparent">
+                            <Border Width="6" Background="#070B16" BorderBrush="#3C2238" BorderThickness="1" CornerRadius="3" HorizontalAlignment="Center" Margin="0,4"/>
+                            <Track x:Name="PART_Track" HorizontalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="24" Height="13" Cursor="Hand" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Cap" Background="#DCE6FA" BorderBrush="#684862" BorderThickness="1.3" CornerRadius="2.5">
+                                                    <Rectangle x:Name="CapLine" Height="2" Margin="3,0" Fill="#36182A" VerticalAlignment="Center" RadiusX="1" RadiusY="1"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFF0F5"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="#A81E42"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#FF4D6D" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Slider}}" Value="GRABBED">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#FF4D6D" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pro DJ Horizontal Fader Style — Cyan Glow (Master Crossfader, Header Volume & Deck A FX Sliders) -->
+        <Style x:Key="SpectraDjHorizontalCyanFaderStyle" TargetType="Slider">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="22" VerticalAlignment="Center" Background="Transparent">
+                            <Border Height="6" Background="#070B16" BorderBrush="#283862" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center" Margin="4,0"/>
+                            <Track x:Name="PART_Track" VerticalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="13" Height="20" Cursor="Hand" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Cap" Background="#DCE6FA" BorderBrush="#52648E" BorderThickness="1.3" CornerRadius="2.5">
+                                                    <Rectangle x:Name="CapLine" Width="2" Margin="0,3" Fill="#1B2848" HorizontalAlignment="Center" RadiusX="1" RadiusY="1"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#ECF4FF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="#0A7A96"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Cyan}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#22E8FF" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pro DJ Horizontal Fader Style — Crimson/Red Glow (Deck B FX Sliders) -->
+        <Style x:Key="SpectraDjHorizontalRedFaderStyle" TargetType="Slider">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="22" VerticalAlignment="Center" Background="Transparent">
+                            <Border Height="6" Background="#070B16" BorderBrush="#3C2238" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center" Margin="4,0"/>
+                            <Track x:Name="PART_Track" VerticalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0" IsTabStop="False"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="13" Height="20" Cursor="Hand" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Cap" Background="#DCE6FA" BorderBrush="#684862" BorderThickness="1.3" CornerRadius="2.5">
+                                                    <Rectangle x:Name="CapLine" Width="2" Margin="0,3" Fill="#36182A" HorizontalAlignment="Center" RadiusX="1" RadiusY="1"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFF0F5"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="#A81E42"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Cap" Property="Background" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Cap" Property="BorderBrush" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="CapLine" Property="Fill" Value="{StaticResource Red}"/>
+                                                        <Setter TargetName="Cap" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect Color="#FF4D6D" BlurRadius="16" ShadowDepth="0" Opacity="0.96"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Styled CheckBox -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,8,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Styled Dark TextBox -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0E1222"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="CaretBrush" Value="{StaticResource Cyan}"/>
+        </Style>
+
+        <!-- Dark ComboBox ToggleButton Template -->
+        <ControlTemplate x:Key="DarkComboBoxToggleButton" TargetType="ToggleButton">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="24"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="Border" Grid.ColumnSpan="2" CornerRadius="4"
+                        Background="#151C36" BorderBrush="{StaticResource Line}" BorderThickness="1"/>
+                <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Data="M 0 0 L 4 4 L 8 0 Z" Fill="{StaticResource Cyan}"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                    <Setter TargetName="Border" Property="Background" Value="#1D264A"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Dark ComboBox Style -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="#151C36"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Name="ToggleButton" Template="{StaticResource DarkComboBoxToggleButton}"
+                                          Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press"/>
+                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="9,3,26,3" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Grid Name="DropDown" SnapsToDevicePixels="True"
+                                      MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <Border x:Name="DropDownBorder" Background="#121626" BorderThickness="1"
+                                            BorderBrush="{StaticResource Cyan}" CornerRadius="4"/>
+                                    <ScrollViewer Margin="2,4,2,4" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="#121626"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#243055"/>
+                    <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Selected}"/>
+                    <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10,8,10,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ========================================================================= -->
+        <!-- TOP DEDICATED PRO DJ CONSOLE BAR (UNIVERSAL WINDOWS AUDIO OUTPUT & TOOLS) -->
+        <!-- ========================================================================= -->
+        <Border x:Name="BorderAppHeader" Grid.Row="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="11,6" Margin="0,0,0,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" MinWidth="220"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand Identity -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Border Background="#102C44" BorderBrush="{StaticResource Cyan}" BorderThickness="1.3" CornerRadius="4" Padding="7,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="SPECTRA" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontWeight="Bold" FontSize="11"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="DISC JOCKEY PRO" Foreground="{StaticResource Text}" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="v1.0.0" Foreground="{StaticResource Green}" FontFamily="Consolas" FontWeight="Bold" FontSize="10.5" VerticalAlignment="Center" Margin="6,1,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtActiveFormatBadge" Text="Bit-Pure 192 kHz • Universal WASAPI" Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="9.5"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Universal Windows Audio Output Device Selector -->
+                <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MaxWidth="340"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Output:" Foreground="{StaticResource Cyan}" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="CmbPlaybackDevices" Grid.Column="1" DisplayMemberPath="DisplayLabel" SelectionChanged="CmbPlaybackDevices_SelectionChanged"
+                              ToolTip="Select any active Windows audio output device (Sound Card, USB DAC, DJ Controller, Headphones, Bluetooth, HDMI)"/>
+                    <Button Grid.Column="2" Content="Set Default" Padding="8,4" FontSize="11" Margin="6,0,4,0" Click="BtnSetDefaultPlayback_Click"
+                            ToolTip="Set the selected output device as your Windows Default Playback Device"/>
+                    <Button Grid.Column="3" Content="↻" Padding="8,4" FontSize="11.5" FontWeight="Bold" Margin="0" Click="BtnRefreshEndpoints_Click"
+                            ToolTip="Rescan connected Windows audio output devices"/>
+                </Grid>
+
+                <!-- System Master Output Volume + Mute + Live Stereo Peak Meters -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="Out Vol:" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <Slider x:Name="SldHeaderMasterVol" Style="{StaticResource SpectraDjHorizontalCyanFaderStyle}" Width="86" Minimum="0" Maximum="100" Value="100"
+                            VerticalAlignment="Center" ValueChanged="SldHeaderMasterVol_ValueChanged"
+                            ToolTip="Windows System Volume for the selected Output Device"/>
+                    <TextBlock x:Name="TxtHeaderMasterPct" Text="100%" Width="36" TextAlignment="Right" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                    <CheckBox x:Name="ChkHeaderMasterMute" Content="Mute" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"
+                              Checked="ChkHeaderMasterMute_Changed" Unchecked="ChkHeaderMasterMute_Changed"
+                              ToolTip="Mute/unmute the selected Windows Output Device"/>
+                    <Grid Width="64" VerticalAlignment="Center" ToolTip="Live Windows Output Stereo Peak Meters (Left / Right)">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ProgressBar x:Name="PbHeaderPeakL" Grid.Row="0" Minimum="0" Maximum="100" Height="5" Background="#080C18" Foreground="{StaticResource Cyan}" BorderBrush="{StaticResource Line}" Margin="0,0,0,2"/>
+                        <ProgressBar x:Name="PbHeaderPeakR" Grid.Row="1" Minimum="0" Maximum="100" Height="5" Background="#080C18" Foreground="{StaticResource Magenta}" BorderBrush="{StaticResource Line}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Quick Studio Companion Tools & Settings -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnHeaderSampleEditor" Content="✂ Sample Studio" Style="{StaticResource AccentButton}" Padding="9,4.5" FontSize="11" FontWeight="Bold" Margin="0,0,5,0" Click="BtnOpenSampleEditor_Click"
+                            ToolTip="Open the Spectra Sample &amp; Loop Studio Editor to trim tracks, snap seamless zero-crossing loops, and export WAV samples"/>
+                    <Button x:Name="BtnHeaderVisPopout" Content="📊 Visualizer" Padding="9,4.5" FontSize="11" FontWeight="Bold" Margin="0,0,5,0" Click="BtnVisPopout_Click"
+                            ToolTip="Open or close the floating resizable 60 FPS Live Spectrum &amp; Mastering Visualizer window"/>
+                    <Button Content="📂 Recordings" Padding="9,4.5" FontSize="11" Margin="0,0,5,0" Click="BtnOpenRecordingsFolder_Click"
+                            ToolTip="Open your recorded DJ mixes &amp; samples folder in Windows File Explorer"/>
+                    <Button x:Name="BtnSettingsMenu" Content="⚙" Padding="9,4.5" FontSize="12" FontWeight="Bold" Margin="0" Click="BtnSettingsMenu_Click"
+                            ToolTip="Spectra Disc Jockey Pro Settings, Tooltip Preferences, Recording Bit Depth &amp; About">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MenuAppSettings" Background="#12182E" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Cyan}">
+                                <MenuItem x:Name="MnuShowTooltips" Header="Show Helpful Tooltips" IsCheckable="True" IsChecked="True" Click="MnuShowTooltips_Click"/>
+                                <MenuItem x:Name="MnuShowIdleHints" Header="Show Startup &amp; Visualizer Hints" IsCheckable="True" IsChecked="True" Click="MnuShowIdleHints_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Mix Recording WAV Quality">
+                                    <MenuItem x:Name="MnuRec16Bit" Header="16-bit PCM (CD Standard)" IsCheckable="True" Click="MnuRecBitDepth_Click" Tag="16"/>
+                                    <MenuItem x:Name="MnuRec24Bit" Header="24-bit PCM (Studio Master — Recommended)" IsCheckable="True" IsChecked="True" Click="MnuRecBitDepth_Click" Tag="24"/>
+                                    <MenuItem x:Name="MnuRec32Float" Header="32-bit IEEE Float (Zero-Clip Headroom)" IsCheckable="True" Click="MnuRecBitDepth_Click" Tag="32"/>
+                                </MenuItem>
+                                <MenuItem Header="Choose Mix Recordings Folder..." Click="MnuChooseRecFolder_Click"/>
+                                <MenuItem Header="Reset 2-Deck Master Gain (MSTR) to 0.0 dB" Click="MnuResetDjMasterGain_Click"/>
+                                <Separator/>
+                                <MenuItem Header="✂ Open Sample &amp; Loop Studio Editor..." Click="BtnOpenSampleEditor_Click"/>
+                                <MenuItem Header="Check for Updates..." Click="MnuCheckUpdates_Click"/>
+                                <MenuItem Header="About Spectra Disc Jockey Pro (v1.0.0)" Click="MnuAbout_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- MAIN FULL-WINDOW DUAL-DECK PRO DJ MIXING STUDIO                           -->
+        <!-- ========================================================================= -->
+        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+            <Grid>
+                <!-- Off-Screen Parking Host for Pop-Out 60 FPS Audio Visualizer (0% CPU when closed) -->
+                <Grid x:Name="TabVisualizerHost" Visibility="Collapsed">
+                    <Border x:Name="BorderVisPopoutPlaceholder" Visibility="Collapsed"/>
+                    <Grid x:Name="GridVisualizerContent" Margin="14,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border x:Name="BorderVisToolbar" Grid.Row="0" Background="{StaticResource CardBg}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,10">
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                    <TextBlock Text="Mode:" VerticalAlignment="Center" Foreground="{StaticResource Cyan}" FontWeight="SemiBold" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="CmbVisMode" Width="196" SelectedIndex="0" SelectionChanged="VisSetting_Changed"
+                                              ToolTip="Choose from 10 live 60 FPS audio visualization experiences">
+                                        <ComboBoxItem Content="Spectrum Bars (FFT)" Tag="Bars"/>
+                                        <ComboBoxItem Content="Color Waveform Bars" Tag="WaveBars"/>
+                                        <ComboBoxItem Content="Neon Liquid Aurora" Tag="Aurora"/>
+                                        <ComboBoxItem Content="Peak Contour (Peaks Only)" Tag="PeaksOnly"/>
+                                        <ComboBoxItem Content="Starfield Bass Tunnel" Tag="Tunnel"/>
+                                        <ComboBoxItem Content="Mirror Spectrum Wave" Tag="Mirror"/>
+                                        <ComboBoxItem Content="Stereo Oscilloscope" Tag="Oscilloscope"/>
+                                        <ComboBoxItem Content="Spectrogram Waterfall" Tag="Waterfall"/>
+                                        <ComboBoxItem Content="Stereo Vectorscope" Tag="Vectorscope"/>
+                                        <ComboBoxItem Content="Radial Cyber Halo" Tag="Radial"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                    <TextBlock Text="Range:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="CmbVisRange" Width="168" SelectedIndex="0" SelectionChanged="VisSetting_Changed"
+                                              ToolTip="Frequency range &amp; scale. Pick 5 Hz–48 kHz for 96/192 kHz Hi-Res ultrasonic audio!">
+                                        <ComboBoxItem Content="0 Hz – 20 kHz (Default)" Tag="0:20000:Log0"/>
+                                        <ComboBoxItem Content="0 Hz – 20 kHz (Linear)" Tag="0:20000:Lin"/>
+                                        <ComboBoxItem Content="5 Hz – 24 kHz (Studio)" Tag="5:24000:Log"/>
+                                        <ComboBoxItem Content="5 Hz – 48 kHz (Hi-Res)" Tag="5:48000:Log"/>
+                                        <ComboBoxItem Content="0 Hz – 48 kHz (Linear)" Tag="0:48000:Lin"/>
+                                        <ComboBoxItem Content="20 Hz – 20 kHz (EQ)" Tag="20:20000:Log"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                    <TextBlock Text="Bands:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="CmbVisBands" Width="74" SelectedIndex="2" SelectionChanged="VisSetting_Changed"
+                                              ToolTip="FFT spectrum resolution (64 chunky LED bars, 128 studio bars, or 256 ultra hi-res frequency bins)">
+                                        <ComboBoxItem Content="64" Tag="64"/>
+                                        <ComboBoxItem Content="128" Tag="128"/>
+                                        <ComboBoxItem Content="256" Tag="256"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,2">
+                                    <TextBlock Text="Color:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="CmbVisPalette" Width="140" SelectedIndex="0" SelectionChanged="VisSetting_Changed"
+                                              ToolTip="Choose from 8 studio &amp; prism palettes or select 'Custom Colors...' to pick your own 3-stop neon gradient">
+                                        <ComboBoxItem Content="Spectra Neon" Tag="Spectra"/>
+                                        <ComboBoxItem Content="Full Rainbow" Tag="Rainbow"/>
+                                        <ComboBoxItem Content="Cyberpunk Synth" Tag="Cyberpunk"/>
+                                        <ComboBoxItem Content="Aurora Borealis" Tag="Aurora"/>
+                                        <ComboBoxItem Content="Studio RTA" Tag="Studio"/>
+                                        <ComboBoxItem Content="Electric Ice" Tag="Ice"/>
+                                        <ComboBoxItem Content="Plasma Fire" Tag="Fire"/>
+                                        <ComboBoxItem Content="Matrix Emerald" Tag="Emerald"/>
+                                        <ComboBoxItem Content="Custom Colors..." Tag="Custom"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel x:Name="PanelVisCustomColors" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2" Visibility="Collapsed">
+                                    <Button x:Name="BtnVisCol1" Width="24" Height="24" Padding="0" Margin="0,0,4,0" Background="#22E8FF" BorderBrush="#FFFFFF" BorderThickness="1.5" Click="BtnVisCustomColor_Click" Tag="1"
+                                            ToolTip="Pick Custom Color 1 (Low / Bass end of your spectrum)"/>
+                                    <Button x:Name="BtnVisCol2" Width="24" Height="24" Padding="0" Margin="0,0,4,0" Background="#8C52FF" BorderBrush="#FFFFFF" BorderThickness="1.5" Click="BtnVisCustomColor_Click" Tag="2"
+                                            ToolTip="Pick Custom Color 2 (Midrange center of your spectrum)"/>
+                                    <Button x:Name="BtnVisCol3" Width="24" Height="24" Padding="0" Margin="0" Background="#FF2BD6" BorderBrush="#FFFFFF" BorderThickness="1.5" Click="BtnVisCustomColor_Click" Tag="3"
+                                            ToolTip="Pick Custom Color 3 (High / Treble end of your spectrum)"/>
+                                </StackPanel>
+
+                                <CheckBox x:Name="ChkVisColorFlow" Content="Color Flow" IsChecked="False" VerticalAlignment="Center" Margin="0,2,10,2" Foreground="{StaticResource Magenta}" FontWeight="SemiBold"
+                                          ToolTip="Continuously scroll all palette colors sideways across the bars &amp; waves"/>
+
+                                <CheckBox x:Name="ChkVisPeakHold" Content="Peaks" IsChecked="True" VerticalAlignment="Center" Margin="0,2,10,2"
+                                          ToolTip="Show floating peak-hold markers with gravity decay above each spectrum bar"/>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                    <TextBlock Text="Sens:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,4,0"/>
+                                    <Slider x:Name="SldVisSensitivity" Width="64" Minimum="0.4" Maximum="2.0" Value="1.0" VerticalAlignment="Center" Margin="0,0,8,0"
+                                            ToolTip="Adjust vertical sensitivity / input gain boost for quiet or loud music"/>
+                                    <TextBlock Text="Smooth:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,4,0"/>
+                                    <Slider x:Name="SldVisSmoothing" Width="64" Minimum="0.25" Maximum="0.90" Value="0.72" VerticalAlignment="Center"
+                                            ToolTip="Adjust spectrum decay smoothness (left = snappy transient response, right = silky fluid motion)"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
+                                    <Button x:Name="BtnVisPause" Content="Pause" Padding="8,5" Margin="0,0,5,0" Click="BtnVisPause_Click"
+                                            ToolTip="Freeze or resume the live visualizer frame (0% CPU while paused)"/>
+                                    <Button x:Name="BtnVisSweep" Content="▶ Sweep" Style="{StaticResource AccentButton}" Padding="8,5" Margin="0,0,5,0" Click="BtnVisSweep_Click"
+                                            ToolTip="Play a smooth full-range frequency sweep across your selected Range"/>
+                                    <Button Content="▶ Test" Style="{StaticResource CyanActionButton}" Padding="8,5" Margin="0,0,5,0" Click="BtnTestEqTone_Click"
+                                            ToolTip="Play a harmonic studio chord to test the live spectrum immediately"/>
+                                    <Button x:Name="BtnVisFocus" Content="⛶ Focus" Padding="8,5" Margin="0,0,5,0" Click="BtnVisFocus_Click"
+                                            ToolTip="Toggle Minimal / Focus view (press Esc or double-click spectrum to restore)"/>
+                                    <Button x:Name="BtnVisPopout" Content="↙ Close" Style="{StaticResource AccentButton}" Padding="9,5" Margin="0,0,5,0" Click="BtnVisPopout_Click"
+                                            ToolTip="Close the floating Visualizer window"/>
+                                    <Button x:Name="BtnVisPinTop" Content="📌 Pin" Padding="8,5" Margin="0" Visibility="Collapsed" Click="BtnVisPinTop_Click"
+                                            ToolTip="Pin floating Visualizer window Always-On-Top above all Windows applications"/>
+                                </StackPanel>
+                            </WrapPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Background="#070A14" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" ClipToBounds="True"
+                                ToolTip="Live 60 FPS audio visualizer captured directly from Windows WASAPI loopback (Double-click to toggle Minimal view)">
+                            <Grid x:Name="VisualizerViewport" SizeChanged="VisualizerViewport_SizeChanged" MouseLeftButtonDown="VisualizerViewport_MouseLeftButtonDown">
+                                <Image x:Name="ImgVisualizer" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                <TextBlock x:Name="TxtVisHeaderTag" Text="256-BAND LOGARITHMIC FFT SPECTRUM (0 Hz — 20 kHz)"
+                                           Foreground="#56699C" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,8,0,0" IsHitTestVisible="False"/>
+                                <TextBlock x:Name="TxtVisStreamBadge" Text="● STANDBY"
+                                           Foreground="{StaticResource Green}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,12,0" IsHitTestVisible="False"/>
+                                <TextBlock x:Name="TxtVisIdleHint" Text="Waiting for audio playback... Start mixing on Deck A/B or click '▶ Test' above!"
+                                           Foreground="{StaticResource Muted}" FontSize="13" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+
+                        <Canvas x:Name="CanvasVisFreqAxis" Grid.Row="2" Height="20" Margin="0,4,0,6" ClipToBounds="False" SizeChanged="CanvasVisFreqAxis_SizeChanged"/>
+
+                        <Border x:Name="BorderVisTelemetry" Grid.Row="3" Background="#0A0E1B" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,7">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="DOMINANT PEAK: " Foreground="{StaticResource Muted}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                    <TextBlock x:Name="TxtVisDomFreq" Text="—" Foreground="{StaticResource Cyan}" FontSize="11" FontWeight="Bold" FontFamily="Consolas"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,18,0">
+                                    <TextBlock Text="RMS LOUDNESS: " Foreground="{StaticResource Muted}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                    <TextBlock x:Name="TxtVisRmsDb" Text="-90.0 dBFS" Foreground="{StaticResource Green}" FontSize="11" FontWeight="Bold" FontFamily="Consolas"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="STEREO PHASE: " Foreground="{StaticResource Muted}" FontSize="10.5" FontWeight="Bold" FontFamily="Consolas"/>
+                                    <TextBlock x:Name="TxtVisPhase" Text="+1.00 (Mono)" Foreground="{StaticResource Magenta}" FontSize="11" FontWeight="Bold" FontFamily="Consolas"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock x:Name="TxtVisFormatInfo" Text="WASAPI Loopback Ready" Foreground="{StaticResource Muted}" FontSize="10.5" FontFamily="Consolas"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- ========================================================================= -->
+                <!-- DUAL-DECK DJ MIXING CONSOLE (WAVEFORMS, PLATTERS, PRO MIXER & CRATE)       -->
+                <!-- ========================================================================= -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="106"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="5"/>
+                        <RowDefinition x:Name="RowDjBrowser" Height="*" MinHeight="95"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ROW 0: TOP DUAL STACKED 60 FPS BEAT-MATCHING WAVEFORMS & QUICK DJ BAR -->
+                    <Border Grid.Row="0" Background="#050811" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,7"
+                            ToolTip="Dual Stacked Beat-Matching Waveforms — Scroll Mouse Wheel to ZOOM IN/OUT up to 16x for precise beat marking; Drag to scrub; Double-Click any beat marker to drag beat start; or click '2-PT' on Deck A/B to set exact BPM!">
+                        <Grid x:Name="DjTopWaveformViewport" SizeChanged="DjTopWaveformViewport_SizeChanged"
+                              PreviewMouseWheel="DjTopWaveform_PreviewMouseWheel"
+                              MouseLeftButtonDown="DjTopWaveform_MouseLeftButtonDown"
+                              MouseMove="DjTopWaveform_MouseMove"
+                              MouseLeftButtonUp="DjTopWaveform_MouseLeftButtonUp">
+                            <Image x:Name="ImgDjTopWaveforms" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                            <Image x:Name="ImgDjBeatCalibOverlay" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" IsHitTestVisible="False"/>
+
+                            <!-- Deck A / B Lane Badges on Left Edge -->
+                            <Border Background="#CC0C1428" BorderBrush="{StaticResource Cyan}" BorderThickness="1" CornerRadius="3" Padding="5,1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,5,0,0" IsHitTestVisible="False">
+                                <TextBlock x:Name="TxtDjWaveBadgeA" Text="A • DECK 1" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold"/>
+                            </Border>
+                            <Border Background="#CC1A0C18" BorderBrush="{StaticResource Red}" BorderThickness="1" CornerRadius="3" Padding="5,1" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,5" IsHitTestVisible="False">
+                                <TextBlock x:Name="TxtDjWaveBadgeB" Text="B • DECK 2" Foreground="{StaticResource Red}" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold"/>
+                            </Border>
+
+                            <!-- Floating 2-Point Manual BPM & Beat-Grid Calibration Bar -->
+                            <Border x:Name="BorderDjCalibBar" Background="#EA0B1226" BorderBrush="{StaticResource Amber}" BorderThickness="1.2" CornerRadius="5" Padding="8,3"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtDjCalibLabel" Text="🎯 2-PT BPM (Deck A):" Foreground="{StaticResource Amber}" FontFamily="Consolas" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <StackPanel x:Name="PanelDjCalibBeatBtns" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <Button x:Name="BtnDjSpan1" Content="1 Beat" Padding="5,1.5" FontSize="9.5" Margin="0,0,3,0" Click="BtnDjCalibSpan_Click" Tag="1" ToolTip="Distance between Point 1 and Point 2 equals 1 Beat"/>
+                                        <Button x:Name="BtnDjSpan4" Content="4 Beats" Padding="5,1.5" FontSize="9.5" Margin="0,0,3,0" Click="BtnDjCalibSpan_Click" Tag="4" BorderBrush="{StaticResource Amber}" Foreground="{StaticResource Amber}" ToolTip="Distance between Point 1 and Point 2 equals 4 Beats (1 Bar)"/>
+                                        <Button x:Name="BtnDjSpan8" Content="8 Beats" Padding="5,1.5" FontSize="9.5" Margin="0,0,3,0" Click="BtnDjCalibSpan_Click" Tag="8" ToolTip="Distance between Point 1 and Point 2 equals 8 Beats (2 Bars)"/>
+                                        <Button x:Name="BtnDjSpan16" Content="16 Beats" Padding="5,1.5" FontSize="9.5" Margin="0" Click="BtnDjCalibSpan_Click" Tag="16" ToolTip="Distance between Point 1 and Point 2 equals 16 Beats (4 Bars)"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtDjCalibReadout" Text="136.00 BPM" Foreground="{StaticResource Green}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Content="✓ Lock &amp; Save" Style="{StaticResource CyanActionButton}" Padding="7,2" FontSize="10" FontWeight="Bold" Margin="0" Click="BtnDjCalibLock_Click"
+                                            ToolTip="Lock beat markers and save calibrated BPM &amp; Beat Start permanently to this track"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Quick Top-Right Collapsible DJ Studio Action Bar -->
+                            <Border x:Name="BorderDjTopBar" Background="#D80B1020" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,6,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel x:Name="PanelDjTopBarItems" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <Button Content="🔍−" Padding="5,2" FontSize="9.5" FontWeight="Bold" Margin="0,0,2,0" Click="BtnDjWaveZoomOut_Click"
+                                                    ToolTip="Zoom Out top beat waveforms (or hover waveform &amp; scroll Mouse Wheel Down)"/>
+                                            <Button x:Name="BtnDjWaveZoomReset" Content="1.0x" Padding="5,2" FontSize="9.5" FontFamily="Consolas" FontWeight="Bold" Margin="0,0,2,0" Click="BtnDjWaveZoomReset_Click"
+                                                    ToolTip="Current Waveform Zoom — Click to reset to 1.0x (Scroll Mouse Wheel over waveforms to zoom up to 16x for sample-accurate beat marking!)"/>
+                                            <Button Content="🔍+" Padding="5,2" FontSize="9.5" FontWeight="Bold" Margin="0" Click="BtnDjWaveZoomIn_Click"
+                                                    ToolTip="Zoom In top beat waveforms up to 16x sample-accurate detail (or hover waveform &amp; scroll Mouse Wheel Up)"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkDjLoadAsIs" Content="Load As-Is (Pure Native)" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                  Foreground="{StaticResource Green}" FontWeight="Bold" FontSize="10.5"
+                                                  Checked="ChkDjLoadAsIs_Changed" Unchecked="ChkDjLoadAsIs_Changed"
+                                                  ToolTip="When checked (Recommended): loads tracks at their exact original sample rate (up to 192 kHz) with zero downsampling, zero anti-imaging filter coloration, and 1:1 bit-exact 0 dB unity playback. Uncheck for 48 kHz RAM-Saver mode."/>
+                                        <Button x:Name="BtnDjRecMix" Content="● REC MIX" Style="{StaticResource AccentButton}" Padding="8,2.5" FontSize="10.5" FontWeight="Bold" Margin="0,0,5,0" Click="BtnDjRecMix_Click"
+                                                ToolTip="One-click Record Live DJ Mix directly to your SpectraRecordings folder as a lossless studio WAV file"/>
+                                        <Button x:Name="BtnDjAutoMix" Content="⇄ Auto-Mix" Style="{StaticResource CyanActionButton}" Padding="8,2.5" FontSize="10.5" FontWeight="Bold" Margin="0,0,5,0" Click="BtnDjAutoMix_Click"
+                                                ToolTip="Smoothly crossfade from the active deck to the incoming deck over 5 seconds (auto-starts incoming deck if paused)"/>
+                                        <Button x:Name="BtnDjPopoutVis" Content="📊 Visualizer" Padding="7,2.5" FontSize="10.5" FontWeight="Bold" Margin="0,0,5,0" Click="BtnVisPopout_Click"
+                                                ToolTip="Pop out (or close) the resizable Live 60 FPS Audio Visualizer window so you can see the spectrum while mixing!"/>
+                                        <Button x:Name="BtnDjToggleCrate" Content="Crate ▾" Padding="7,2.5" FontSize="10.5" Margin="0,0,5,0" Click="BtnDjToggleCrate_Click"
+                                                ToolTip="Expand or collapse the bottom music browser crate"/>
+                                        <Button x:Name="BtnDjFocus" Content="⛶ Focus" Padding="7,2.5" FontSize="10.5" Margin="0,0,5,0" Click="BtnDjFocus_Click"
+                                                ToolTip="Toggle Cinema Focus Mode (hides top studio bar for maximum DJ console space; press Esc to exit)"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnDjCollapseTopBar" Content="»" Padding="6,2.5" FontSize="10.5" FontWeight="Bold" Margin="0" Click="BtnDjCollapseTopBar_Click"
+                                            ToolTip="Collapse or expand this DJ toolbar into a single compact icon button so the top waveform stays 100% clear!"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ROW 1: DUAL TURNTABLE DECKS (DECK A | CENTER 2-CH MIXER | DECK B) -->
+                    <Grid Grid.Row="1" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="248"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT: DECK A CONSOLE (CYAN ACCENT) -->
+                        <Border Grid.Column="0" Background="{StaticResource CardBg}" BorderBrush="#1E3658" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,6,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Background="#102C44" BorderBrush="{StaticResource Cyan}" BorderThickness="1.5" CornerRadius="4" Margin="0,0,6,0">
+                                        <TextBlock Text="A" Foreground="{StaticResource Cyan}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <TextBlock x:Name="TxtDjTitleA" Text="No Track Loaded" Foreground="{StaticResource Text}" FontWeight="Bold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="TxtDjArtistA" Text="Double-click or click '→ A' on any song below" Foreground="{StaticResource Muted}" FontSize="10.5" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Button x:Name="BtnDjTwoPtA" Content="2-PT" Padding="5,2" FontSize="9.5" FontWeight="Bold" Margin="0,0,4,0" Click="BtnDjTwoPtA_Click"
+                                                ToolTip="Manual 2-Point BPM Calibrator: place 2 draggable markers on Deck A's waveform (across 1, 4, 8, or 16 beats) to calculate &amp; save the exact BPM!"/>
+                                        <Button Content="TAP" Padding="6,2" FontSize="9.5" FontWeight="Bold" Margin="0,0,4,0" Click="BtnDjTapA_Click"
+                                                ToolTip="Tap rhythmically to manually override Deck A BPM"/>
+                                        <Button x:Name="BtnDjMtA" Content="MT" Padding="6,2" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Cyan}" BorderBrush="{StaticResource Cyan}" Margin="0,0,6,0" Click="BtnDjMtA_Click"
+                                                ToolTip="Master Tempo (Keylock): keeps vocals &amp; instruments in their original musical pitch when changing BPM speed"/>
+                                        <Border Background="#0B1326" BorderBrush="#263868" BorderThickness="1" CornerRadius="3" Padding="6,2">
+                                            <TextBlock x:Name="TxtDjKeyA" Text="—" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontWeight="Bold" FontSize="11.5"
+                                                       ToolTip="Auto-detected Musical Key"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtDjBpmA" Text="128.00" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontWeight="Bold" FontSize="17" HorizontalAlignment="Right"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <TextBlock x:Name="TxtDjElapsedA" Text="0:00.0" Foreground="{StaticResource Text}" FontFamily="Consolas" FontSize="10" Margin="0,0,8,0" ToolTip="Elapsed time"/>
+                                            <TextBlock x:Name="TxtDjRemainA" Text="-0:00.0" Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="10" ToolTip="Remaining time"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Grid.Row="1" Background="#070B16" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,6" ClipToBounds="True" Cursor="Hand"
+                                        ToolTip="Full-track overview waveform — click or drag anywhere to jump immediately">
+                                    <Grid x:Name="DjOverviewViewportA" SizeChanged="DjOverviewViewportA_SizeChanged"
+                                          MouseLeftButtonDown="DjOverviewA_MouseLeftButtonDown"
+                                          MouseMove="DjOverviewA_MouseMove">
+                                        <Image x:Name="ImgDjOverviewA" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.15*"/>
+                                        <ColumnDefinition Width="0.92*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Deck A FX + Stems -->
+                                    <Grid Grid.Column="0" Margin="0,0,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,5">
+                                            <StackPanel>
+                                                <TextBlock Text="DECK A FX RACK" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <Grid Margin="0,0,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="FLANGER" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx1A" Style="{StaticResource SpectraDjHorizontalCyanFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.55" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxA_ValueChanged" Tag="0"/>
+                                                    <Button x:Name="BtnDjFx1A" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxA_Click" Tag="0" ToolTip="Toggle Stereo Flanger on Deck A"/>
+                                                </Grid>
+                                                <Grid Margin="0,0,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="REVERB" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx2A" Style="{StaticResource SpectraDjHorizontalCyanFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.45" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxA_ValueChanged" Tag="1"/>
+                                                    <Button x:Name="BtnDjFx2A" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxA_Click" Tag="1" ToolTip="Toggle Hall Reverb / Echo on Deck A"/>
+                                                </Grid>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="WAHWAH" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx3A" Style="{StaticResource SpectraDjHorizontalCyanFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.60" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxA_ValueChanged" Tag="2"/>
+                                                    <Button x:Name="BtnDjFx3A" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxA_Click" Tag="2" ToolTip="Toggle Swept Wah-Wah Filter on Deck A"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <StackPanel>
+                                                <TextBlock Text="STEMS &amp; ISOLATOR PADS" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <UniformGrid Rows="2" Columns="3">
+                                                    <Button x:Name="BtnDjPadVocalA" Content="Vocal" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="Vocal"
+                                                            ToolTip="Vocal / Acapella Stem Isolator: 24 dB/oct removes Kick/Bass (&lt; 210 Hz) &amp; Hi-Hats (&gt; 4.3 kHz) and extracts center vocals via 4-band Mid/Side masking"/>
+                                                    <Button x:Name="BtnDjPadInstruA" Content="Instru" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="Instru"
+                                                            ToolTip="Instrumental Stem (Vocal Remover): cancels center lead vocals (210–4,300 Hz) while keeping 100% of Kick/Bass, Stereo Synths &amp; Hi-Hats"/>
+                                                    <Button x:Name="BtnDjPadBassA" Content="Bass" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="Bass"
+                                                            ToolTip="Bass &amp; Kick Stem Isolator: solos deep sub-bass &amp; kick (&lt; 210 Hz, 24 dB/oct LR4) while muting vocals, mids &amp; highs (combine with Vocal for Vocal+Bass!)"/>
+                                                    <Button x:Name="BtnDjPadKickA" Content="Kick Kill" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="Kick"
+                                                            ToolTip="24 dB/oct Linkwitz-Riley Total Kick &amp; Sub-Bass Kill (&lt; 210 Hz = -∞ dB) for clean bass-swap transitions"/>
+                                                    <Button x:Name="BtnDjPadHiHatA" Content="HiHat Kill" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="HiHat"
+                                                            ToolTip="24 dB/oct Linkwitz-Riley Total Hi-Hat &amp; Cymbal Kill (&gt; 2.9 kHz = -∞ dB)"/>
+                                                    <Button x:Name="BtnDjPadGateA" Content="Stems FX" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadA_Click" Tag="Gate"
+                                                            ToolTip="Smooth click-free BPM-synced 1/8-note rhythmic trance gate / beat chopper"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Deck A Hot Cues + Beat Loop -->
+                                    <Grid Grid.Column="1" Margin="0,0,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,5">
+                                            <StackPanel>
+                                                <TextBlock Text="HOT CUES (ALT+CLICK SET)" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <UniformGrid Rows="2" Columns="2">
+                                                    <Button x:Name="BtnDjHot1A" Content="CUE 1" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueA_Click" MouseRightButtonUp="BtnDjHotCueA_RightClick" Tag="0"
+                                                            ToolTip="Click to jump to CUE 1 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 1; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot2A" Content="CUE 2" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueA_Click" MouseRightButtonUp="BtnDjHotCueA_RightClick" Tag="1"
+                                                            ToolTip="Click to jump to CUE 2 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 2; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot3A" Content="CUE 3" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueA_Click" MouseRightButtonUp="BtnDjHotCueA_RightClick" Tag="2"
+                                                            ToolTip="Click to jump to CUE 3 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 3; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot4A" Content="CUE 4" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueA_Click" MouseRightButtonUp="BtnDjHotCueA_RightClick" Tag="3"
+                                                            ToolTip="Click to jump to CUE 4 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 4; Right-Click to clear."/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <StackPanel>
+                                                <TextBlock Text="BEAT LOOP" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <Grid Margin="0,0,0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="26"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="26"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Content="◄" Padding="0,3" FontSize="10" FontWeight="Bold" Click="BtnDjLoopHalfA_Click" ToolTip="Halve loop length (1/2x)"/>
+                                                    <Button x:Name="BtnDjLoopToggleA" Grid.Column="1" Content="4 Beats" Padding="4,3" FontSize="10" FontWeight="Bold" Margin="3,0" Click="BtnDjLoopToggleA_Click" ToolTip="Toggle active beat loop (quantized to beat marker)"/>
+                                                    <Button Grid.Column="2" Content="►" Padding="0,3" FontSize="10" FontWeight="Bold" Click="BtnDjLoopDoubleA_Click" ToolTip="Double loop length (2x)"/>
+                                                </Grid>
+                                                <UniformGrid Rows="1" Columns="4" Margin="0,0,0,3">
+                                                    <Button Content="1/2" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickA_Click" Tag="0.5"/>
+                                                    <Button Content="1" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickA_Click" Tag="1"/>
+                                                    <Button Content="4" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickA_Click" Tag="4"/>
+                                                    <Button Content="8" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickA_Click" Tag="8"/>
+                                                </UniformGrid>
+                                                <UniformGrid Rows="1" Columns="2">
+                                                    <Button Content="IN" Padding="2,2.5" FontSize="9.5" FontWeight="Bold" Margin="1" Click="BtnDjLoopInA_Click" ToolTip="Set manual Loop In point"/>
+                                                    <Button Content="OUT" Padding="2,2.5" FontSize="9.5" FontWeight="Bold" Margin="1" Click="BtnDjLoopOutA_Click" ToolTip="Set manual Loop Out point &amp; engage loop"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Deck A Vinyl Platter + Stop-to-Start + Pitch + Transport -->
+                                    <Grid Grid.Column="2">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="134"/>
+                                            <ColumnDefinition Width="54"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Grid Grid.Row="0" Grid.Column="0">
+                                            <Image x:Name="ImgDjPlatterA" Width="116" Height="116" HorizontalAlignment="Center" VerticalAlignment="Center" Cursor="Hand"
+                                                   MouseLeftButtonDown="ImgDjPlatterA_MouseLeftButtonDown"
+                                                   MouseMove="ImgDjPlatterA_MouseMove"
+                                                   MouseLeftButtonUp="ImgDjPlatterA_MouseLeftButtonUp"
+                                                   ToolTip="60 FPS Interactive Vinyl Platter — drag with mouse to scratch or backspin!"/>
+                                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,4,0,0">
+                                                <Button x:Name="BtnDjVinylA" Content="VINYL" Padding="4,1" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource Cyan}" BorderBrush="{StaticResource Cyan}" Margin="0,0,0,2" Click="BtnDjVinylA_Click"
+                                                        ToolTip="VINYL mode ON = mouse drag scratches vinyl; OFF = mouse drag nudges pitch"/>
+                                                <Button x:Name="BtnDjSlipA" Content="SLIP" Padding="4,1" FontSize="8.5" FontWeight="Bold" Click="BtnDjSlipA_Click"
+                                                        ToolTip="SLIP mode: underlying beat playhead keeps moving forward during scratches &amp; loops"/>
+                                            </StackPanel>
+                                            <Button x:Name="BtnDjStopStartA" Width="22" Height="22" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
+                                                    Click="BtnDjStopStartA_Click"
+                                                    ToolTip="Stop Deck A and return to the start of the track (0:00.0)">
+                                                <Rectangle Width="8" Height="8" Fill="{StaticResource Cyan}" RadiusX="0.8" RadiusY="0.8"/>
+                                            </Button>
+                                        </Grid>
+
+                                        <Border Grid.Row="0" Grid.Column="1" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="3,4" Margin="4,0,0,0"
+                                                PreviewMouseWheel="DjPitchBorderA_PreviewMouseWheel"
+                                                ToolTip="Ultra-Fine Tempo / Pitch Control (0.01% precision). Hover &amp; scroll Mouse Wheel for ±0.01% steps (Shift+Wheel = ±0.10%, Shift+Drag = ultra-fine drag, Double-click = 0.00%)!">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock x:Name="TxtDjPitchA" Grid.Row="0" Text="+0.00%" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,2"
+                                                           MouseLeftButtonDown="TxtDjPitchA_ResetClick" Cursor="Hand" ToolTip="Click to reset pitch to +0.00% (or scroll Mouse Wheel for ±0.01% fine steps)"/>
+                                                <Slider x:Name="SldDjPitchA" Style="{StaticResource SpectraDjVerticalCyanFaderStyle}" Grid.Row="1" Orientation="Vertical" Minimum="-10" Maximum="10" Value="0" SmallChange="0.01" LargeChange="0.10" IsSnapToTickEnabled="False" HorizontalAlignment="Center"
+                                                        ValueChanged="SldDjPitchA_ValueChanged" MouseDoubleClick="SldDjPitchA_MouseDoubleClick"
+                                                        PreviewMouseLeftButtonDown="SldDjPitchA_PreviewMouseLeftButtonDown"
+                                                        PreviewMouseMove="SldDjPitchA_PreviewMouseMove"
+                                                        PreviewMouseLeftButtonUp="SldDjPitchA_PreviewMouseLeftButtonUp"
+                                                        LostMouseCapture="SldDjPitchA_LostMouseCapture"
+                                                        ToolTip="Tempo / Pitch Fader (0.01% precision). Drag handle to adjust, scroll Mouse Wheel for ±0.01%, hold Shift while dragging for fine mode, or ALT+Click / double-click for +0.00%"/>
+                                                <UniformGrid Grid.Row="2" Rows="1" Columns="2" Margin="0,2,0,0">
+                                                    <Button Content="-" Padding="0,1" FontSize="9.5" FontWeight="Bold" Margin="0.5" PreviewMouseLeftButtonDown="BtnDjBendMinusA_Down" PreviewMouseLeftButtonUp="BtnDjBendA_Up" ToolTip="Momentary slow-down pitch bend"/>
+                                                    <Button Content="+" Padding="0,1" FontSize="9.5" FontWeight="Bold" Margin="0.5" PreviewMouseLeftButtonDown="BtnDjBendPlusA_Down" PreviewMouseLeftButtonUp="BtnDjBendA_Up" ToolTip="Momentary speed-up pitch bend"/>
+                                                </UniformGrid>
+                                            </Grid>
+                                        </Border>
+
+                                        <UniformGrid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Rows="1" Columns="3" Margin="0,5,0,0">
+                                            <Button x:Name="BtnDjCueA" Content="CUE" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="0,0,3,0"
+                                                    Click="BtnDjCueA_Click"
+                                                    ToolTip="Click to jump to Main Cue point (paused, ready to press ▶ PLAY). Hold ALT + Click to set Main Cue at current position!"/>
+                                            <Button x:Name="BtnDjPlayA" Content="▶ PLAY" Style="{StaticResource CyanActionButton}" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="1.5,0"
+                                                    Click="BtnDjPlayA_Click"
+                                                    ToolTip="Start or pause Deck A playback"/>
+                                            <Button x:Name="BtnDjSyncA" Content="SYNC" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="3,0,0,0"
+                                                    Click="BtnDjSyncA_Click"
+                                                    ToolTip="Match Deck A BPM and beat phase to Deck B"/>
+                                        </UniformGrid>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- CENTER: 2-CHANNEL PRO DJ MIXER (GAIN, MSTR, 3-BAND LR4 EQ, FILTER, VU & XFADER) -->
+                        <Border Grid.Column="1" Background="{StaticResource CardBg}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="AUDIO • 2-CH PRO MIXER" Foreground="{StaticResource Cyan}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="58"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="58"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Canvas x:Name="KnobDjHighA" Width="34" Height="34" Tag="A:High" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck A HIGH EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="HIGH" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjMidA" Width="34" Height="34" Tag="A:Mid" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck A MID EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="MID" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjLowA" Width="34" Height="34" Tag="A:Low" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck A LOW Bass EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="LOW" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjFilterA" Width="36" Height="36" Tag="A:Filter" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck A Color FILTER (Turn left for Low-Pass sweep, right for High-Pass sweep; scroll wheel or double-click for center bypass)"/>
+                                        <TextBlock Text="FILTER" Foreground="{StaticResource Cyan}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <Grid Grid.Column="1" Margin="2,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="36"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center" Margin="0,0,0,3">
+                                            <Canvas x:Name="KnobDjGainA" Width="30" Height="30" Tag="A:Gain" Cursor="SizeNS" Background="Transparent"
+                                                    MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                    ToolTip="Deck A Pre-Amp GAIN (-24 to +12 dB) — Automatically saved &amp; restored for each song! Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                            <TextBlock Text="GAIN" Foreground="{StaticResource Muted}" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3">
+                                            <Canvas x:Name="KnobDjMasterGain" Width="22" Height="22" Tag="M:MasterGain" Cursor="SizeNS" Background="Transparent"
+                                                    MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                    ToolTip="2-Deck Master Output GAIN (-24.0 to +12.0 dB) — Limits combined Deck A + Deck B mix level to prevent clipping! Drag, scroll wheel (0.1 dB), or double-click for 0.0 dB"/>
+                                            <TextBlock Text="MSTR" Foreground="{StaticResource Green}" FontSize="7.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Margin="0,0,0,3">
+                                            <Canvas x:Name="KnobDjGainB" Width="30" Height="30" Tag="B:Gain" Cursor="SizeNS" Background="Transparent"
+                                                    MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                    ToolTip="Deck B Pre-Amp GAIN (-24 to +12 dB) — Automatically saved &amp; restored for each song! Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                            <TextBlock Text="GAIN" Foreground="{StaticResource Muted}" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <Slider x:Name="SldDjVolA" Style="{StaticResource SpectraDjVerticalCyanFaderStyle}" Grid.Row="1" Grid.Column="0" Orientation="Vertical" Minimum="0" Maximum="1" Value="1.0"
+                                                SmallChange="0.01" LargeChange="0.05"
+                                                HorizontalAlignment="Center" Height="118" ValueChanged="SldDjVolA_ValueChanged"
+                                                PreviewMouseLeftButtonDown="SldDjVol_PreviewMouseLeftButtonDown"
+                                                ToolTip="Deck A Channel Volume Fader (100% = 0.0 dB Unity). Drag thumb to adjust; ALT+Click bar above/below thumb to jump to Max/Min!"/>
+
+                                        <Border Grid.Row="1" Grid.Column="1" Width="26" HorizontalAlignment="Center" Background="#070A14" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="3" Padding="2" Height="118" VerticalAlignment="Center">
+                                            <Image x:Name="ImgDjVuMeters" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                   ToolTip="Live Deck A (Left) &amp; Deck B (Right) LED Peak Level Meters"/>
+                                        </Border>
+
+                                        <Slider x:Name="SldDjVolB" Style="{StaticResource SpectraDjVerticalRedFaderStyle}" Grid.Row="1" Grid.Column="2" Orientation="Vertical" Minimum="0" Maximum="1" Value="1.0"
+                                                SmallChange="0.01" LargeChange="0.05"
+                                                HorizontalAlignment="Center" Height="118" ValueChanged="SldDjVolB_ValueChanged"
+                                                PreviewMouseLeftButtonDown="SldDjVol_PreviewMouseLeftButtonDown"
+                                                ToolTip="Deck B Channel Volume Fader (100% = 0.0 dB Unity). Drag thumb to adjust; ALT+Click bar above/below thumb to jump to Max/Min!"/>
+
+                                        <Button x:Name="BtnDjPflA" Grid.Row="2" Grid.Column="0" Content="🎧" Padding="4,2" FontSize="10" Margin="2,4,2,0" Click="BtnDjPflA_Click"
+                                                ToolTip="Pre-Fade Listen / Cue monitor for Deck A"/>
+                                        <Button x:Name="BtnDjPflB" Grid.Row="2" Grid.Column="2" Content="🎧" Padding="4,2" FontSize="10" Margin="2,4,2,0" Click="BtnDjPflB_Click"
+                                                ToolTip="Pre-Fade Listen / Cue monitor for Deck B"/>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Canvas x:Name="KnobDjHighB" Width="34" Height="34" Tag="B:High" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck B HIGH EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="HIGH" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjMidB" Width="34" Height="34" Tag="B:Mid" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck B MID EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="MID" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjLowB" Width="34" Height="34" Tag="B:Low" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck B LOW Bass EQ (-∞ Kill to +12 dB). Drag, scroll wheel (0.1 dB), or double-click to reset to 0 dB"/>
+                                        <TextBlock Text="LOW" Foreground="{StaticResource Muted}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+
+                                        <Canvas x:Name="KnobDjFilterB" Width="36" Height="36" Tag="B:Filter" Cursor="SizeNS" Background="Transparent"
+                                                MouseLeftButtonDown="DjKnob_MouseLeftButtonDown" MouseMove="DjKnob_MouseMove" MouseLeftButtonUp="DjKnob_MouseLeftButtonUp" MouseWheel="DjKnob_MouseWheel"
+                                                ToolTip="Deck B Color FILTER (Turn left for Low-Pass sweep, right for High-Pass sweep; scroll wheel or double-click for center bypass)"/>
+                                        <TextBlock Text="FILTER" Foreground="{StaticResource Red}" FontSize="8.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Grid.Row="2" Background="#0A0E1B" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,5,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="A" Foreground="{StaticResource Cyan}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <Slider x:Name="SldDjCrossfader" Style="{StaticResource SpectraDjHorizontalCyanFaderStyle}" Grid.Column="1" Minimum="-1" Maximum="1" Value="0" VerticalAlignment="Center"
+                                                ValueChanged="SldDjCrossfader_ValueChanged" MouseDoubleClick="SldDjCrossfader_MouseDoubleClick"
+                                                ToolTip="Master DJ Crossfader (Left = Deck A, Center = Both, Right = Deck B). Double-click to snap to center"/>
+                                        <TextBlock Grid.Column="2" Text="B" Foreground="{StaticResource Red}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- RIGHT: DECK B CONSOLE (CRIMSON / RED ACCENT) -->
+                        <Border Grid.Column="2" Background="{StaticResource CardBg}" BorderBrush="#4A1E34" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="6,0,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="24"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <TextBlock x:Name="TxtDjBpmB" Text="128.00" Foreground="{StaticResource Red}" FontFamily="Consolas" FontWeight="Bold" FontSize="17" HorizontalAlignment="Left"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                            <TextBlock x:Name="TxtDjElapsedB" Text="0:00.0" Foreground="{StaticResource Text}" FontFamily="Consolas" FontSize="10" Margin="0,0,8,0" ToolTip="Elapsed time"/>
+                                            <TextBlock x:Name="TxtDjRemainB" Text="-0:00.0" Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="10" ToolTip="Remaining time"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <Border Background="#1F0D18" BorderBrush="#5E223B" BorderThickness="1" CornerRadius="3" Padding="6,2" Margin="0,0,6,0">
+                                            <TextBlock x:Name="TxtDjKeyB" Text="—" Foreground="{StaticResource Red}" FontFamily="Consolas" FontWeight="Bold" FontSize="11.5"
+                                                       ToolTip="Auto-detected Musical Key"/>
+                                        </Border>
+                                        <Button x:Name="BtnDjMtB" Content="MT" Padding="6,2" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Red}" BorderBrush="{StaticResource Red}" Margin="0,0,4,0" Click="BtnDjMtB_Click"
+                                                ToolTip="Master Tempo (Keylock): keeps vocals &amp; instruments in their original musical pitch when changing BPM speed"/>
+                                        <Button Content="TAP" Padding="6,2" FontSize="9.5" FontWeight="Bold" Margin="0,0,4,0" Click="BtnDjTapB_Click"
+                                                ToolTip="Tap rhythmically to manually override Deck B BPM"/>
+                                        <Button x:Name="BtnDjTwoPtB" Content="2-PT" Padding="5,2" FontSize="9.5" FontWeight="Bold" Click="BtnDjTwoPtB_Click"
+                                                ToolTip="Manual 2-Point BPM Calibrator: place 2 draggable markers on Deck B's waveform (across 1, 4, 8, or 16 beats) to calculate &amp; save the exact BPM!"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,6,0">
+                                        <TextBlock x:Name="TxtDjTitleB" Text="No Track Loaded" Foreground="{StaticResource Text}" FontWeight="Bold" FontSize="12.5" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="TxtDjArtistB" Text="Click '→ B' on any song below to cue Deck B" Foreground="{StaticResource Muted}" FontSize="10.5" TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="3" Background="#361222" BorderBrush="{StaticResource Red}" BorderThickness="1.5" CornerRadius="4">
+                                        <TextBlock Text="B" Foreground="{StaticResource Red}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+
+                                <Border Grid.Row="1" Background="#070B16" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,6" ClipToBounds="True" Cursor="Hand"
+                                        ToolTip="Full-track overview waveform — click or drag anywhere to jump immediately">
+                                    <Grid x:Name="DjOverviewViewportB" SizeChanged="DjOverviewViewportB_SizeChanged"
+                                          MouseLeftButtonDown="DjOverviewB_MouseLeftButtonDown"
+                                          MouseMove="DjOverviewB_MouseMove">
+                                        <Image x:Name="ImgDjOverviewB" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="0.92*"/>
+                                        <ColumnDefinition Width="1.15*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Deck B Pitch + Stop-to-Start + Vinyl Platter + Transport -->
+                                    <Grid Grid.Column="0" Margin="0,0,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="54"/>
+                                            <ColumnDefinition Width="134"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Row="0" Grid.Column="0" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="3,4" Margin="0,0,4,0"
+                                                PreviewMouseWheel="DjPitchBorderB_PreviewMouseWheel"
+                                                ToolTip="Ultra-Fine Tempo / Pitch Control (0.01% precision). Hover &amp; scroll Mouse Wheel for ±0.01% steps (Shift+Wheel = ±0.10%, Shift+Drag = ultra-fine drag, Double-click = 0.00%)!">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock x:Name="TxtDjPitchB" Grid.Row="0" Text="+0.00%" Foreground="{StaticResource Red}" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,2"
+                                                           MouseLeftButtonDown="TxtDjPitchB_ResetClick" Cursor="Hand" ToolTip="Click to reset pitch to +0.00% (or scroll Mouse Wheel for ±0.01% fine steps)"/>
+                                                <Slider x:Name="SldDjPitchB" Style="{StaticResource SpectraDjVerticalRedFaderStyle}" Grid.Row="1" Orientation="Vertical" Minimum="-10" Maximum="10" Value="0" SmallChange="0.01" LargeChange="0.10" IsSnapToTickEnabled="False" HorizontalAlignment="Center"
+                                                        ValueChanged="SldDjPitchB_ValueChanged" MouseDoubleClick="SldDjPitchB_MouseDoubleClick"
+                                                        PreviewMouseLeftButtonDown="SldDjPitchB_PreviewMouseLeftButtonDown"
+                                                        PreviewMouseMove="SldDjPitchB_PreviewMouseMove"
+                                                        PreviewMouseLeftButtonUp="SldDjPitchB_PreviewMouseLeftButtonUp"
+                                                        LostMouseCapture="SldDjPitchB_LostMouseCapture"
+                                                        ToolTip="Tempo / Pitch Fader (0.01% precision). Drag handle to adjust, scroll Mouse Wheel for ±0.01%, hold Shift while dragging for fine mode, or ALT+Click / double-click for +0.00%"/>
+                                                <UniformGrid Grid.Row="2" Rows="1" Columns="2" Margin="0,2,0,0">
+                                                    <Button Content="-" Padding="0,1" FontSize="9.5" FontWeight="Bold" Margin="0.5" PreviewMouseLeftButtonDown="BtnDjBendMinusB_Down" PreviewMouseLeftButtonUp="BtnDjBendB_Up" ToolTip="Momentary slow-down pitch bend"/>
+                                                    <Button Content="+" Padding="0,1" FontSize="9.5" FontWeight="Bold" Margin="0.5" PreviewMouseLeftButtonDown="BtnDjBendPlusB_Down" PreviewMouseLeftButtonUp="BtnDjBendB_Up" ToolTip="Momentary speed-up pitch bend"/>
+                                                </UniformGrid>
+                                            </Grid>
+                                        </Border>
+
+                                        <Grid Grid.Row="0" Grid.Column="1">
+                                            <Button x:Name="BtnDjStopStartB" Width="22" Height="22" Padding="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,2,0,0"
+                                                    Click="BtnDjStopStartB_Click"
+                                                    ToolTip="Stop Deck B and return to the start of the track (0:00.0)">
+                                                <Rectangle Width="8" Height="8" Fill="{StaticResource Red}" RadiusX="0.8" RadiusY="0.8"/>
+                                            </Button>
+                                            <Image x:Name="ImgDjPlatterB" Width="116" Height="116" HorizontalAlignment="Center" VerticalAlignment="Center" Cursor="Hand"
+                                                   MouseLeftButtonDown="ImgDjPlatterB_MouseLeftButtonDown"
+                                                   MouseMove="ImgDjPlatterB_MouseMove"
+                                                   MouseLeftButtonUp="ImgDjPlatterB_MouseLeftButtonUp"
+                                                   ToolTip="60 FPS Interactive Vinyl Platter — drag with mouse to scratch or backspin!"/>
+                                            <StackPanel Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,0,0">
+                                                <Button x:Name="BtnDjVinylB" Content="VINYL" Padding="4,1" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource Red}" BorderBrush="{StaticResource Red}" Margin="0,0,0,2" Click="BtnDjVinylB_Click"
+                                                        ToolTip="VINYL mode ON = mouse drag scratches vinyl; OFF = mouse drag nudges pitch"/>
+                                                <Button x:Name="BtnDjSlipB" Content="SLIP" Padding="4,1" FontSize="8.5" FontWeight="Bold" Click="BtnDjSlipB_Click"
+                                                        ToolTip="SLIP mode: underlying beat playhead keeps moving forward during scratches &amp; loops"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <UniformGrid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Rows="1" Columns="3" Margin="0,5,0,0">
+                                            <Button x:Name="BtnDjCueB" Content="CUE" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="0,0,3,0"
+                                                    Click="BtnDjCueB_Click"
+                                                    ToolTip="Click to jump to Main Cue point (paused, ready to press ▶ PLAY). Hold ALT + Click to set Main Cue at current position!"/>
+                                            <Button x:Name="BtnDjPlayB" Content="▶ PLAY" Style="{StaticResource AccentButton}" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="1.5,0"
+                                                    Click="BtnDjPlayB_Click"
+                                                    ToolTip="Start or pause Deck B playback"/>
+                                            <Button x:Name="BtnDjSyncB" Content="SYNC" Padding="4,6" FontSize="11" FontWeight="Bold" Margin="3,0,0,0"
+                                                    Click="BtnDjSyncB_Click"
+                                                    ToolTip="Match Deck B BPM and beat phase to Deck A"/>
+                                        </UniformGrid>
+                                    </Grid>
+
+                                    <!-- Deck B Hot Cues + Beat Loop -->
+                                    <Grid Grid.Column="1" Margin="0,0,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,5">
+                                            <StackPanel>
+                                                <TextBlock Text="HOT CUES (ALT+CLICK SET)" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <UniformGrid Rows="2" Columns="2">
+                                                    <Button x:Name="BtnDjHot1B" Content="CUE 1" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueB_Click" MouseRightButtonUp="BtnDjHotCueB_RightClick" Tag="0"
+                                                            ToolTip="Click to jump to CUE 1 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 1; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot2B" Content="CUE 2" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueB_Click" MouseRightButtonUp="BtnDjHotCueB_RightClick" Tag="1"
+                                                            ToolTip="Click to jump to CUE 2 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 2; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot3B" Content="CUE 3" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueB_Click" MouseRightButtonUp="BtnDjHotCueB_RightClick" Tag="2"
+                                                            ToolTip="Click to jump to CUE 3 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 3; Right-Click to clear."/>
+                                                    <Button x:Name="BtnDjHot4B" Content="CUE 4" Padding="4,5" FontSize="9.5" FontWeight="Bold" Margin="1.5" Click="BtnDjHotCueB_Click" MouseRightButtonUp="BtnDjHotCueB_RightClick" Tag="3"
+                                                            ToolTip="Click to jump to CUE 4 (paused, ready for ▶ PLAY). Hold ALT + Click to set/update CUE 4; Right-Click to clear."/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <StackPanel>
+                                                <TextBlock Text="BEAT LOOP" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <Grid Margin="0,0,0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="26"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="26"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Content="◄" Padding="0,3" FontSize="10" FontWeight="Bold" Click="BtnDjLoopHalfB_Click" ToolTip="Halve loop length (1/2x)"/>
+                                                    <Button x:Name="BtnDjLoopToggleB" Grid.Column="1" Content="4 Beats" Padding="4,3" FontSize="10" FontWeight="Bold" Margin="3,0" Click="BtnDjLoopToggleB_Click" ToolTip="Toggle active beat loop (quantized to beat marker)"/>
+                                                    <Button Grid.Column="2" Content="►" Padding="0,3" FontSize="10" FontWeight="Bold" Click="BtnDjLoopDoubleB_Click" ToolTip="Double loop length (2x)"/>
+                                                </Grid>
+                                                <UniformGrid Rows="1" Columns="4" Margin="0,0,0,3">
+                                                    <Button Content="1/2" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickB_Click" Tag="0.5"/>
+                                                    <Button Content="1" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickB_Click" Tag="1"/>
+                                                    <Button Content="4" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickB_Click" Tag="4"/>
+                                                    <Button Content="8" Padding="0,2" FontSize="9" Margin="1" Click="BtnDjLoopQuickB_Click" Tag="8"/>
+                                                </UniformGrid>
+                                                <UniformGrid Rows="1" Columns="2">
+                                                    <Button Content="IN" Padding="2,2.5" FontSize="9.5" FontWeight="Bold" Margin="1" Click="BtnDjLoopInB_Click" ToolTip="Set manual Loop In point"/>
+                                                    <Button Content="OUT" Padding="2,2.5" FontSize="9.5" FontWeight="Bold" Margin="1" Click="BtnDjLoopOutB_Click" ToolTip="Set manual Loop Out point &amp; engage loop"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Deck B FX + Stems -->
+                                    <Grid Grid.Column="2">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,5">
+                                            <StackPanel>
+                                                <TextBlock Text="DECK B FX RACK" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <Grid Margin="0,0,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="FLANGER" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx1B" Style="{StaticResource SpectraDjHorizontalRedFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.55" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxB_ValueChanged" Tag="0"/>
+                                                    <Button x:Name="BtnDjFx1B" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxB_Click" Tag="0" ToolTip="Toggle Stereo Flanger on Deck B"/>
+                                                </Grid>
+                                                <Grid Margin="0,0,0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="REVERB" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx2B" Style="{StaticResource SpectraDjHorizontalRedFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.45" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxB_ValueChanged" Tag="1"/>
+                                                    <Button x:Name="BtnDjFx2B" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxB_Click" Tag="1" ToolTip="Toggle Hall Reverb / Echo on Deck B"/>
+                                                </Grid>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="22"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="WAHWAH" Foreground="{StaticResource Text}" FontSize="9.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Slider x:Name="SldDjFx3B" Style="{StaticResource SpectraDjHorizontalRedFaderStyle}" Grid.Column="1" Minimum="0" Maximum="1" Value="0.60" VerticalAlignment="Center" Margin="3,0" ValueChanged="SldDjFxB_ValueChanged" Tag="2"/>
+                                                    <Button x:Name="BtnDjFx3B" Grid.Column="2" Content="+" Padding="0" FontSize="10" FontWeight="Bold" Click="BtnDjFxB_Click" Tag="2" ToolTip="Toggle Swept Wah-Wah Filter on Deck B"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Background="#0B0F1E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="6,4">
+                                            <StackPanel>
+                                                <TextBlock Text="STEMS &amp; ISOLATOR PADS" Foreground="{StaticResource Muted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,3"/>
+                                                <UniformGrid Rows="2" Columns="3">
+                                                    <Button x:Name="BtnDjPadVocalB" Content="Vocal" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="Vocal"
+                                                            ToolTip="Vocal / Acapella Stem Isolator: 24 dB/oct removes Kick/Bass (&lt; 210 Hz) &amp; Hi-Hats (&gt; 4.3 kHz) and extracts center vocals via 4-band Mid/Side masking"/>
+                                                    <Button x:Name="BtnDjPadInstruB" Content="Instru" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="Instru"
+                                                            ToolTip="Instrumental Stem (Vocal Remover): cancels center lead vocals (210–4,300 Hz) while keeping 100% of Kick/Bass, Stereo Synths &amp; Hi-Hats"/>
+                                                    <Button x:Name="BtnDjPadBassB" Content="Bass" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="Bass"
+                                                            ToolTip="Bass &amp; Kick Stem Isolator: solos deep sub-bass &amp; kick (&lt; 210 Hz, 24 dB/oct LR4) while muting vocals, mids &amp; highs (combine with Vocal for Vocal+Bass!)"/>
+                                                    <Button x:Name="BtnDjPadKickB" Content="Kick Kill" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="Kick"
+                                                            ToolTip="24 dB/oct Linkwitz-Riley Total Kick &amp; Sub-Bass Kill (&lt; 210 Hz = -∞ dB) for clean bass-swap transitions"/>
+                                                    <Button x:Name="BtnDjPadHiHatB" Content="HiHat Kill" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="HiHat"
+                                                            ToolTip="24 dB/oct Linkwitz-Riley Total Hi-Hat &amp; Cymbal Kill (&gt; 2.9 kHz = -∞ dB)"/>
+                                                    <Button x:Name="BtnDjPadGateB" Content="Stems FX" Padding="2,4" FontSize="9.5" FontWeight="SemiBold" Margin="1.5" Click="BtnDjStemPadB_Click" Tag="Gate"
+                                                            ToolTip="Smooth click-free BPM-synced 1/8-note rhythmic trance gate / beat chopper"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Resizable Splitter Between Decks and Bottom Music Crate Browser -->
+                    <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#161E38" ShowsPreview="True" Cursor="SizeNS"/>
+
+                    <!-- ROW 3: BOTTOM LOCAL MUSIC FOLDER TREE & DJ CRATE BROWSER -->
+                    <Border x:Name="BorderDjBrowser" Grid.Row="3" Background="{StaticResource CardBg}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,3,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" MinWidth="140"/>
+                                <ColumnDefinition Width="5"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left: Local Music Folder Tree -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,5">
+                                    <TextBlock Text="LOCAL MUSIC &amp; FOLDERS" Foreground="{StaticResource Cyan}" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <Button Content="+ Folder..." HorizontalAlignment="Right" Padding="7,2" FontSize="10" Margin="0" Click="BtnDjAddFolder_Click"
+                                            ToolTip="Browse and add any folder of songs or music videos to your DJ Crate"/>
+                                </Grid>
+
+                                <TreeView x:Name="TreeDjFolders" Grid.Row="1" Background="#0A0E1B" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                          Foreground="{StaticResource Text}" FontSize="11.5" SelectedItemChanged="TreeDjFolders_SelectedItemChanged">
+                                    <TreeView.Resources>
+                                        <Style TargetType="TreeViewItem">
+                                            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                            <Setter Property="Padding" Value="4,2"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TreeView.Resources>
+                                </TreeView>
+                            </Grid>
+
+                            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"/>
+
+                            <!-- Right: Live Search Bar + Track Crate Table -->
+                            <Grid Grid.Column="2" Margin="4,0,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="🔍" Foreground="{StaticResource Cyan}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtDjSearch" Grid.Column="1" VerticalAlignment="Center" TextChanged="TxtDjSearch_TextChanged"
+                                             ToolTip="Instant live filter by Artist, Title, Remix, BPM, or Musical Key"/>
+                                    <TextBlock x:Name="TxtDjFileCount" Grid.Column="2" Text="● 0 files" Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                                    <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnDjLoadSelectedA" Content="→ Load Deck A" Style="{StaticResource CyanActionButton}" Padding="9,3" FontSize="10.5" FontWeight="Bold" Margin="0,0,5,0" Click="BtnDjLoadSelectedA_Click"
+                                                ToolTip="Load the selected song into Deck A (Cyan)"/>
+                                        <Button x:Name="BtnDjLoadSelectedB" Content="→ Load Deck B" Style="{StaticResource AccentButton}" Padding="9,3" FontSize="10.5" FontWeight="Bold" Margin="0,0,6,0" Click="BtnDjLoadSelectedB_Click"
+                                                ToolTip="Load the selected song into Deck B (Crimson)"/>
+                                        <Button Content="✂ Edit Loop" Padding="8,3" FontSize="10.5" Margin="0,0,5,0" Click="BtnOpenSampleEditor_Click"
+                                                ToolTip="Open the selected song in the Sample &amp; Loop Studio Editor to cut intros/outros or export loops"/>
+                                        <Button x:Name="BtnDjAnalyzeFolder" Content="⚡ Analyze BPM &amp; Key" Padding="8,3" FontSize="10.5" Margin="0,0,5,0" Click="BtnDjAnalyzeFolder_Click"
+                                                ToolTip="Scan all tracks in this folder in the background to detect BPM and Musical Key"/>
+                                        <Button Content="Open File..." Padding="8,3" FontSize="10.5" Margin="0" Click="BtnDjOpenSingleFile_Click"
+                                                ToolTip="Browse and load a single audio or video file directly"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <DataGrid x:Name="GridDjTracks" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                          Background="#0A0E1B" RowBackground="#0E1324" AlternatingRowBackground="#12192E"
+                                          Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}" GridLinesVisibility="Horizontal"
+                                          HorizontalGridLinesBrush="#1A2240" HeadersVisibility="Column" FontSize="11.5"
+                                          MouseDoubleClick="GridDjTracks_MouseDoubleClick">
+                                    <DataGrid.ContextMenu>
+                                        <ContextMenu Background="#12182E" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Cyan}">
+                                            <MenuItem Header="→ Load into Deck A" Click="BtnDjLoadSelectedA_Click"/>
+                                            <MenuItem Header="→ Load into Deck B" Click="BtnDjLoadSelectedB_Click"/>
+                                            <Separator/>
+                                            <MenuItem Header="✂ Edit &amp; Loop in Sample Studio..." Click="BtnOpenSampleEditor_Click"/>
+                                            <MenuItem Header="📂 Show Track in File Explorer" Click="MnuCrateShowExplorer_Click"/>
+                                        </ContextMenu>
+                                    </DataGrid.ContextMenu>
+                                    <DataGrid.Resources>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="Background" Value="#171F3A"/>
+                                            <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="Padding" Value="8,4"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                        </Style>
+                                    </DataGrid.Resources>
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Deck" Width="74">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                        <Button Content="A" Padding="6,1" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Cyan}" BorderBrush="{StaticResource Cyan}" Margin="1,0" Click="BtnDjRowLoadA_Click" ToolTip="Load to Deck A"/>
+                                                        <Button Content="B" Padding="6,1" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Red}" BorderBrush="{StaticResource Red}" Margin="1,0" Click="BtnDjRowLoadB_Click" ToolTip="Load to Deck B"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Artist" Binding="{Binding Artist}" Width="170"/>
+                                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                                        <DataGridTextColumn Header="Remix" Binding="{Binding Remix}" Width="145"/>
+                                        <DataGridTextColumn Header="Length" Binding="{Binding LengthText}" Width="68"/>
+                                        <DataGridTextColumn Header="Bpm" Binding="{Binding BpmText}" Width="64"/>
+                                        <DataGridTextColumn Header="Key" Binding="{Binding MusicalKey}" Width="58"/>
+                                        <DataGridTextColumn Header="Type" Binding="{Binding TrackType}" Width="58"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ========================================================================= -->
+        <!-- BOTTOM STATUS BAR                                                         -->
+        <!-- ========================================================================= -->
+        <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="12,5" Margin="0,6,0,0">
+            <Grid>
+                <TextBlock x:Name="TxtStatusBar" Text="Ready — Spectra Disc Jockey Pro (Bit-Pure 192 kHz Dual-Deck Engine)." Foreground="{StaticResource Cyan}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock x:Name="TxtDjLiveBadge" Text="" Foreground="{StaticResource Cyan}" FontFamily="Consolas" FontWeight="Bold" FontSize="11.5" Margin="0,0,14,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="TxtRecLiveBadge" Text="" Foreground="{StaticResource Red}" FontFamily="Consolas" FontWeight="Bold" FontSize="11.5" Margin="0,0,14,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="TxtRightStatus" Text="Bit-Pure 192 kHz Engine • 24 dB/oct LR4 Stems • Universal Windows Audio" Foreground="{StaticResource Muted}" FontSize="11"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
